@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>청소당번 추첨기</title>
+
+<!-- Bootstrap -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<style>
+body {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    min-height: 100vh;
+}
+
+.glass-card {
+    backdrop-filter: blur(15px);
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+}
+
+.animate-pop {
+    animation: pop 0.3s ease-in-out;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+</style>
+</head>
+
+<body class="d-flex justify-content-center align-items-center">
+
+<div class="container text-center">
+    <div class="glass-card p-5 mx-auto text-white" style="max-width:500px;">
+        <h1 class="mb-4 fw-bold display-6">🧹 청소당번 추첨기</h1>
+
+        <p class="mb-4 text-white-50">
+            1번부터 30번 중 랜덤 5명 추첨
+        </p>
+
+        <button id="drawBtn"
+            class="btn btn-lg btn-warning shadow-lg px-5 py-3 fw-bold 
+                   hover:scale-110 transition-transform duration-300">
+            🎉 당번 뽑기
+        </button>
+
+        <div id="resultArea" class="mt-4 flex flex-wrap justify-center gap-3"></div>
+    </div>
+</div>
+
+<script>
+const drawBtn = document.getElementById("drawBtn");
+const resultArea = document.getElementById("resultArea");
+
+drawBtn.addEventListener("click", () => {
+
+    // SweetAlert 로딩 표시
+    Swal.fire({
+        title: '추첨 중...',
+        html: '행운의 당번을 뽑고 있습니다 🍀',
+        timer: 2000,
+        timerProgressBar: true,
+        didOpen: () => {
+            Swal.showLoading()
+        },
+        allowOutsideClick: false
+    }).then(() => {
+
+        // 1~30 배열 생성
+        let numbers = Array.from({length: 30}, (_, i) => i + 1);
+
+        // Fisher-Yates Shuffle
+        for (let i = numbers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+
+        const selected = numbers.slice(0, 5);
+
+        // 화면 카드에 표시
+        resultArea.innerHTML = "";
+        selected.forEach(num => {
+            const badge = document.createElement("div");
+            badge.className = "bg-white text-purple-700 fw-bold rounded-full px-4 py-2 shadow-lg animate-pop";
+            badge.innerText = num + "번";
+            resultArea.appendChild(badge);
+        });
+
+        // SweetAlert 결과 표시
+        Swal.fire({
+            title: '🎊 당첨자 발표!',
+            html: `<div style="font-size:22px; font-weight:bold;">
+                   ${selected.map(n => n + "번").join(" , ")}
+                   </div>`,
+            icon: 'success',
+            confirmButtonText: '확인',
+            confirmButtonColor: '#764ba2'
+        });
+
+    });
+});
+</script>
+
+</body>
+</html>
